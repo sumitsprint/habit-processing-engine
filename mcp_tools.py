@@ -3,14 +3,14 @@ import processing
 from pathlib import Path
 
 
-# python function perform the work
+# tool-0 list habits
 # returns a list[dict] of habit names and types {"name": "habit_name", "type": "habit_type"}
 def list_habits() -> list[dict]:
     """Return all available habit names with their types from the database."""
     return utils.fetch_habit_names()
     
 
-# python function perform the work
+# tool-1 process habit
 def analyse_habit(
     habit_name: str
 ) -> dict: 
@@ -41,6 +41,7 @@ def analyse_habit(
 
 DOCS_DIR = Path(__file__).parent / "docs"
 
+# 3. Tool-2 get habit documentation
 def get_habit_docs(habit_type: str) -> dict:
     """
     Retrieve the complete domain documentation (field glossary and pipeline mechanics)
@@ -75,6 +76,65 @@ def get_habit_docs(habit_type: str) -> dict:
     }
 
 
+# helper function to get a summary of all habits with their types
+
+def create_summary_object(habit_name: str, habit_type: str, behavior_context: dict, metrics: dict) -> dict:
+    return {
+            "habit_name": habit_name,
+            "habit_type": habit_type,
+            "behavior_context": behavior_context,
+            "metrics": metrics
+            }
+        
+             
+
+    
+
+
+
+# 3rd tool for MCP server
+def get_habits_summary() -> list[dict]:
+    """
+    Fetches and processes result (behavior context and metrics) for all habits in the database.
+
+    Args:
+        None
+
+    Returns:
+        list[dict]: A list of dictionaries, one per valid habit, each containing:
+            - habit_name (str): Name of the habit.
+            - habit_type (str): "YES_NO" or "NUMERICAL".
+            - behavior_context (dict): Habit engagement metadata.
+            - metrics (dict): consistency, streaks, and performance metrics.
+    """
+    summary_list = []
+    meta_df, habits_df = utils.fetch_all_habits_data()
+
+    for habit_name in meta_df["Name"]:
+        meta_row = meta_df[meta_df["Name"] == habit_name]
+        habit_id = meta_row["habit_id"].iloc[0]  # extracting scalar
+
+        habits_df_filtered = habits_df[habits_df["habit_id"] == habit_id].copy()
+        raw_df = habits_df_filtered[["Date", "Value"]]
+        result = processing.process_habit(
+                meta_row,
+                raw_df,
+                habit_name,
+                include_timeline=False
+            )
+        if "error" in result:
+            continue  # Skip this habit if there's an error in processing
+        result_summary = create_summary_object(habit_name, result["behavior_context"]["habit_type"], result.get("behavior_context"), result.get("metrics"))
+        
+        
+        summary_list.append(result_summary)
+    return summary_list
+
+
+
+
+
+    
     
     
     

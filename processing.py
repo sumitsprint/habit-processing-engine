@@ -1,10 +1,12 @@
 from Processors.binary_processing import reconstruct_timeline_binary, create_state_views, build_behavior_context, calculate_binary_metrics
 from Processors.numerical_processing import reconstruct_timeline, normalise_numerical_states, extract_windows, build_api_response, calculate_numerical_metrics
-import pandas as pd
+
 
 
 #processing pipelines
-def process_habit(meta_df, raw_df, habit_name):
+def process_habit(meta_df, raw_df, habit_name, include_timeline: bool = True):
+    if not habit_name:
+        return {"error": "Habit name is required"}
     if habit_name:
         meta_row = meta_df[meta_df["Name"] == habit_name]
         if meta_row.empty:
@@ -39,19 +41,25 @@ def process_habit(meta_df, raw_df, habit_name):
 
         else:
             return {"error": "Unsupported habit type"}
+    if include_timeline:
+        if row["Type"] == "YES_NO":
+            timeline_strings = (post_anchor_df["Date"].dt.strftime("%d-%m-%Y") + ": " + post_anchor_df["Value"].astype(str)) # vectorised operation to create timeline strings
+        else:
+            engagement_mask = ~normalise_df["Value"].isin(["UNKNOWN"])
+            if not engagement_mask.any():
+                return {"error": "No engagement entries found"}
+            first_engagement_index = normalise_df[engagement_mask].index[0]
+            normalise_df = normalise_df.iloc[first_engagement_index:] # filter out leading unknowns
+            timeline_strings = (normalise_df["Date"].dt.strftime("%d-%m-%Y") + ": " + normalise_df["Value"].astype(str))    
 
-    if row["Type"] == "YES_NO":
-        timeline_strings = (post_anchor_df["Date"].dt.strftime("%d-%m-%Y") + ": " + post_anchor_df["Value"].astype(str)) # vectorised operation to create timeline strings
-    else:
-        engagement_mask = ~normalise_df["Value"].isin(["UNKNOWN"])
-        if not engagement_mask.any():
-            return {"error": "No engagement entries found"}
-        first_engagement_index = normalise_df[engagement_mask].index[0]
-        normalise_df = normalise_df.iloc[first_engagement_index:] # filter out leading unknowns
-        timeline_strings = (normalise_df["Date"].dt.strftime("%d-%m-%Y") + ": " + normalise_df["Value"].astype(str))    
-           
+    if not include_timeline:
+        return {
+                "behavior_context": behavior_context, 
+                "metrics": metrics
+                }        
     return {
-            "timeline": timeline_strings.tolist(),
-            "behavior_context": behavior_context, 
-            "metrics": metrics
+        "timeline": timeline_strings.tolist(),
+        "behavior_context": behavior_context, 
+        "metrics": metrics
             }
+
