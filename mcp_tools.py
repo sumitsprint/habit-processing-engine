@@ -3,14 +3,14 @@ import processing
 from pathlib import Path
 
 
-# tool-0 list habits
+# tool-1 list habits
 # returns a list[dict] of habit names and types {"name": "habit_name", "type": "habit_type"}
 def list_habits() -> list[dict]:
     """Return all available habit names with their types from the database."""
     return utils.fetch_habit_names()
     
 
-# tool-1 process habit
+# tool-2 process habit
 def analyse_habit(
     habit_name: str
 ) -> dict: 
@@ -41,7 +41,7 @@ def analyse_habit(
 
 DOCS_DIR = Path(__file__).parent / "docs"
 
-# 3. Tool-2 get habit documentation
+# 3. Tool-3 get habit documentation
 def get_habit_docs(habit_type: str) -> dict:
     """
     Retrieve the complete domain documentation (field glossary and pipeline mechanics)
@@ -92,7 +92,7 @@ def create_summary_object(habit_name: str, habit_type: str, behavior_context: di
 
 
 
-# 3rd tool for MCP server
+# 4th tool for MCP server
 def get_habits_summary() -> list[dict]:
     """
     Fetches and processes result (behavior context and metrics) for all habits in the database.
