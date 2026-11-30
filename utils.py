@@ -170,6 +170,23 @@ def fetch_all_habits_data():
                 )
         return meta_df, habits_df
 
+
+# filter habit data by date range
+
+def filter_habit_data_by_date_range(habits_df_filtered, start_date, end_date):
+    # Ensure the 'Date' column is in datetime format
+    
+    habits_df_filtered["Date"] = parse_dates(habits_df_filtered["Date"])
+
+    # Filter the DataFrame based on the provided date range
+
+    filtered_df = habits_df_filtered[ (habits_df_filtered["Date"] >= start_date) &    
+                                     (habits_df_filtered["Date"] <= end_date) ]      # vectorised operation, df[condition]
+
+    # if invalid date range, filtered_df will be empty
+    return filtered_df
+
+
         
 
 

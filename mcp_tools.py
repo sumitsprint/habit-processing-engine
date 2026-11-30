@@ -131,10 +131,53 @@ def get_habits_summary() -> list[dict]:
     return summary_list
 
 
+# 5th tool for MCP server
 
-
-
+def get_monthly_habit_summary(start_date: str, end_date: str) -> list[dict]:
     
+    """
+        Fetches and processes habit data for all habits within the specified
+        date range, returning behavior context and metrics.
+
+        Args:
+            start_date (str): Start date of the period (inclusive).
+            end_date (str): End date of the period (inclusive).
+
+        Returns:
+            list[dict]: A list of dictionaries, one per habit with valid data
+            in the specified date range, each containing:
+                - habit_name (str): Name of the habit.
+                - habit_type (str): "YES_NO" or "NUMERICAL".
+                - behavior_context (dict): Habit engagement metadata.
+                - metrics (dict): Consistency, streaks, and performance metrics.
+    """
+
+    summary_list = []
+    meta_df, habits_df = utils.fetch_all_habits_data()
+
+    for habit_name in meta_df["Name"]:
+        meta_row = meta_df[meta_df["Name"] == habit_name]
+        habit_id = meta_row["habit_id"].iloc[0]  # extracting scalar
+
+        habits_df_filtered = habits_df[habits_df["habit_id"] == habit_id].copy()
+        raw_df = habits_df_filtered[["Date", "Value"]]
+        filtered_df = utils.filter_habit_data_by_date_range(raw_df, start_date, end_date)
+        raw_df = filtered_df[["Date", "Value"]]
+        if raw_df.empty:
+            continue  # Skip this habit if there's no data in the specified date range
+        result = processing.process_habit(
+                meta_row,
+                raw_df,
+                habit_name,
+                include_timeline=False
+            )
+        if "error" in result:
+            continue  # Skip this habit if there's an error in processing
+        result_summary = create_summary_object(habit_name, result["behavior_context"]["habit_type"], result.get("behavior_context"), result.get("metrics"))
+        
+        
+        summary_list.append(result_summary)
+    return summary_list
     
     
     
