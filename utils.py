@@ -175,8 +175,13 @@ def fetch_all_habits_data():
 
 def filter_habit_data_by_date_range(habits_df_filtered, start_date, end_date):
     # Ensure the 'Date' column is in datetime format
+    habits_df_filtered = habits_df_filtered.copy()
+    start_date = pd.to_datetime(start_date, format="%d-%m-%Y")
+    end_date = pd.to_datetime(end_date, format="%d-%m-%Y")
     
     habits_df_filtered["Date"] = parse_dates(habits_df_filtered["Date"])
+    habits_df_filtered["Date"] = habits_df_filtered["Date"].dt.strftime("%d-%m-%Y")
+    habits_df_filtered["Date"] = pd.to_datetime(habits_df_filtered["Date"], format="%d-%m-%Y")
 
     # Filter the DataFrame based on the provided date range
 

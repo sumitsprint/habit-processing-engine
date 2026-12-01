@@ -142,6 +142,9 @@ def get_monthly_habit_summary(start_date: str, end_date: str) -> list[dict]:
         Args:
             start_date (str): Start date of the period (inclusive).
             end_date (str): End date of the period (inclusive).
+            Both dates must be strings in YYYY-MM-DD format.
+            Example: May 2026 uses start_date="2026-05-01"
+            and end_date="2026-05-31".
 
         Returns:
             list[dict]: A list of dictionaries, one per habit with valid data

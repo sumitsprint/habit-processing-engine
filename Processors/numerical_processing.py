@@ -268,11 +268,17 @@ def build_api_response(windows, normalise_df, frequency_denominator, target_valu
     #latest engagement entry
     engagement_mask = ~normalise_df["Value"].isin(["UNKNOWN"])
     engagement_entries_df = normalise_df.loc[engagement_mask, ["Date", "Value"]]
-    latest_engagement_date = engagement_entries_df.iloc[-1]["Date"].strftime("%d-%m-%Y")
-    latest_engagement_value = engagement_entries_df.iloc[-1]["Value"]
+    if engagement_entries_df.empty:
+        latest_engagement_date = None
+        latest_engagement_value = None
+    else:    
+        latest_engagement_date = engagement_entries_df.iloc[-1]["Date"].strftime("%d-%m-%Y")
+        latest_engagement_value = engagement_entries_df.iloc[-1]["Value"]
 
     #latest complete window status
-    if windows[-1].get("partial_window", False):
+    if not windows:
+        latest_complete_window_status = None
+    elif windows[-1].get("partial_window", False):
         if len(windows) == 1:
             latest_complete_window_status = None
         else:
@@ -293,8 +299,10 @@ def build_api_response(windows, normalise_df, frequency_denominator, target_valu
         elif window["result"] == 0:
             failure_window_count += 1    
 
-
-    partial_window = windows[-1].get("partial_window", False)  
+    if not windows:
+        partial_window = False
+    else:    
+        partial_window = windows[-1].get("partial_window", False)  
     
     behavior_context = {
         "habit_name": habit_name,
@@ -340,6 +348,8 @@ def calculate_numerical_metrics(windows, success_window_count, unresolved_window
     temp_streak = 0
     max_streak = 0
     start_date_temp = None
+    streak_start_date = None
+    streak_end_date = None
     for window in windows:
         if window["result"] == 1:
             if temp_streak == 0:
@@ -365,8 +375,8 @@ def calculate_numerical_metrics(windows, success_window_count, unresolved_window
     return {
         "Consistency" : round(consistency, 2),
         "Longest_Streak" : {"length": int(max_streak),
-                            "start_date": streak_start_date,
-                            "end_date": streak_end_date
+                            "start_date": streak_start_date if streak_start_date is not None else None,
+                            "end_date": streak_end_date if streak_end_date is not None else None
                             }, 
         "Current_Streak" : int(current_streak),
     }        

@@ -84,6 +84,8 @@ def calculate_binary_metrics(active_df):
     temp_streak = 0
     max_streak = 0
     start_date_temp = None
+    start_date = None
+    end_date = None
     
 
     for i in range(len(active_df)):
@@ -127,8 +129,8 @@ def calculate_binary_metrics(active_df):
         "total_yes": int(total_yes),
         "consistency": round(consistency, 2),
         "Longest_streak": {"length": int(max_streak),
-                           "start_date": start_date.strftime("%d/%m/%Y"),
-                           "end_date": end_date.strftime("%d/%m/%Y")
+                           "start_date": start_date.strftime("%d/%m/%Y") if start_date is not None else None,
+                           "end_date": end_date.strftime("%d/%m/%Y") if end_date is not None else None
                            },
         "current_streak": int(current_streak),
         "total_failures": failures 
