@@ -133,6 +133,7 @@ def get_habits_summary() -> list[dict]:
 
 # 5th tool for MCP server
 
+
 def get_monthly_habit_summary(start_date: str, end_date: str) -> list[dict]:
     
     """

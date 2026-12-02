@@ -132,31 +132,3 @@ if __name__ == "__main__":
     asyncio.run(run_mcp_stdio_server())
 
 
-# what is loop agent and how it is different from llm agent
-
-
-# next step is adk agent 
-# read documentation
-
-
-# 1. Agent receives tool descriptions
-#             |
-
-# Learns that list_habits is available.
-                # |
-
-# 2. Agent requests a tool call
-
-# name = "list_habits"
-
-# 3. MCP server receives the request
-
-# call_mcp_tool(name, arguments)
-
-# 4. Your code matches the name
-
-# name == list_habits_tool_expose.name
-
-# 5. ADK executes the wrapped function
-
-# list_habits_tool_expose.run_async(...)

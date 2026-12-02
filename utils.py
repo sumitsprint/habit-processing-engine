@@ -1,7 +1,6 @@
 import pandas as pd
 from fastapi import UploadFile
 import os
-from pathlib import Path
 import psycopg
 from dotenv import load_dotenv
 
