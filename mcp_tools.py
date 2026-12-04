@@ -7,6 +7,7 @@ from pathlib import Path
 # returns a list[dict] of habit names and types {"name": "habit_name", "type": "habit_type"}
 def list_habits() -> list[dict]:
     """Return all available habit names with their types from the database."""
+    print("DATABASE HABITS:", utils.fetch_habit_names())
     return utils.fetch_habit_names()
     
 
