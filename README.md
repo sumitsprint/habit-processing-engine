@@ -99,3 +99,22 @@ demonstrating data processing and API development with FastAPI.
 For detailed information about the architecture, processing pipelines, and design decisions, see the [Documentation](./docs/).
 
 Future enhancements may be added as the project evolves.
+
+
+## Extension: Agentic AI and MCP Integration
+
+After developing the deterministic Habit Processing Engine, I extended the project to explore the Model Context Protocol (MCP) and its integration with AI agents.
+
+Using Google Agent Development Kit (ADK), I introduced a conversational interface that allows users to query and analyze their habit data through natural language.
+
+The extension includes:
+
+- **Root Agent:** Coordinates user requests and selects the appropriate tools.
+- **Habit Resolver Agent:** Maps informal habit queries to exact habit names stored in the database.
+- **MCP Server:** Exposes the existing habit-processing functions as tools that AI agents can invoke.
+
+The MCP tools allow agents to retrieve habit data, execute the existing processing pipelines, access domain documentation, and generate habit summaries.
+
+The original deterministic processing engine remains unchanged in its core responsibility: reconstructing habit timelines and calculating behavioral metrics. The agentic layer builds on top of it rather than replacing its processing logic.
+
+This extension was primarily developed to explore ADK, MCP, and the integration of existing Python applications with AI agents.
