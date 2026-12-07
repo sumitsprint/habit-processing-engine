@@ -105,6 +105,8 @@ habit_resolver_agent = LlmAgent(
 
 resolver_tool = agent_tool.AgentTool(agent=habit_resolver_agent) # Agenttool takes the agent's internal name,
 # AgentTool is a Single Tool: It wraps exactly one agent and turns it into one callable function.
+print("RESOLVER TOOL SCHEMA:")
+print(resolver_tool._get_declaration())
 
 root_agent = LlmAgent(
     name="habit_analysis",
