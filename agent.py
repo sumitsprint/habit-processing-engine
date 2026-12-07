@@ -11,6 +11,7 @@ from mcp import StdioServerParameters
 from google.adk.tools import agent_tool # new addition
 from pydantic import BaseModel
 from typing import Literal
+import sys
 
 
 load_dotenv()
@@ -27,7 +28,8 @@ MCP_SERVER_SCRIPT = str(Path(__file__).parent / "mcp_server.py")
 habit_processing_tools = McpToolset(
     connection_params=StdioConnectionParams(
         server_params=StdioServerParameters(
-            command='python',
+            # command='python',
+            command=sys.executable,
             args=[MCP_SERVER_SCRIPT],
         )
     )
